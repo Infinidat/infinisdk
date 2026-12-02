@@ -8,7 +8,7 @@ from mitba import cached_method
 from munch import munchify
 from urlobject import URLObject as URL
 
-from ..core import CapacityType, Field, MillisecondsDatetimeType
+from ..core import CapacityType, Field, MillisecondsDatetimeType, StrictIntType
 from ..core.api.special_values import OMIT
 from ..core.bindings import (
     RelatedObjectBinding,
@@ -300,11 +300,12 @@ class Dataset(InfiniBoxObject):
         ),
         Field(
             "snapshot_retention",
-            type=int,
+            type=StrictIntType,
             creation_parameter=True,
             optional=True,
             is_filterable=True,
             is_sortable=True,
+            mutable=True,
             feature_name="replicate_snapshots",
         ),
         Field(
@@ -458,14 +459,14 @@ class Dataset(InfiniBoxObject):
         ),
         Field(
             "remote_snapshot_retention",
-            type=int,
+            type=StrictIntType,
             is_filterable=True,
             is_sortable=True,
             feature_name="snap_level_retention",
         ),
         Field(
             "remote_snapshot_retention_lock",
-            type=int,
+            type=StrictIntType,
             is_filterable=True,
             is_sortable=True,
             feature_name="snap_level_retention",

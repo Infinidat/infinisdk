@@ -3,7 +3,7 @@ from infinibox_sysdefs import latest as defs
 import responses
 from infinisdk.core import object_query
 from infinisdk.core.exceptions import APICommandFailed
-from tests.test_infinibox.mock_infinibox.mock_user import MOCK_USER_CREATION
+from tests.test_infinibox.mock_infinibox.mock_user import MOCK_USER_CREATION, MOCK_USER_CHANGE_PASSWORD, MOCK_USER_CREATION_FOR_CHANGE_PASSWORD
 from ..conftest import relevant_from_version
 import http.client as httplib
 
@@ -180,3 +180,27 @@ def test_mocked_user_creation(mocked_infinibox_api, mocked_infinibox):
     assert user.get_name() == user_data["name"]
     assert user.get_role() == user_data["role"]
     assert user.get_email() == user_data["email"]
+
+def test_mocked_user_change_password(mocked_infinibox_api, mocked_infinibox):
+    add_mock, _ = mocked_infinibox_api
+    add_mock(
+        method=responses.POST,
+        url="http://ibox3441:80/api/rest/users?approved=true",
+        json=MOCK_USER_CREATION_FOR_CHANGE_PASSWORD,
+    )
+    add_mock(
+        method=responses.PUT,
+        url="http://ibox3441:80/api/rest/users/2/change_password?approved=true",
+        json=MOCK_USER_CHANGE_PASSWORD,
+    )
+  
+    user_data = {
+        "role": "ADMIN",
+        "name": "admin",
+        "email": "dev.mgmt@infinidat.com",
+        "password": "123456",
+    }
+    user = mocked_infinibox.users.create(**user_data)
+    result = user.change_password(current_password='123456', new_password='1234567')
+    
+    assert result["message"] == 'Password changed successfully'

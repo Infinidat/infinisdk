@@ -17,3 +17,13 @@ def test_update_ldap_configs(ldap_config):
     ldap_config.modify(**update_dict)
     assert ldap_config.get_name() == "my-new-name"
     assert ldap_config.get_ldap_port() == 12345
+
+def test_get_all_groups(infinibox, ldap_config):
+    group = ldap_config.create_group(name='group01', dn='group01', role='PoolAdmin')
+    regular_user = infinibox.users.create(name='regular_user')
+
+    groups = infinibox.ldap_configs.get_all_groups()
+
+    assert group in groups
+    assert regular_user not in groups
+    assert group.get_field('dn') == 'group01'

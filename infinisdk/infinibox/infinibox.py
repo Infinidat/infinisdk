@@ -476,7 +476,9 @@ class InfiniBox(APITarget):
             raise VersionNotSupported(self.get_version())
         return munchify(self.api.get("nfs/server_capabilities").get_result()[0])
 
-    def update_nfs_server_capabilities(self, nfsv4_support=OMIT):
+    def update_nfs_server_capabilities(
+        self, nfsv4_support=OMIT, nfs_showmount_response=OMIT
+    ):
         """
         Updates chosen nfs server capabilities
         """
@@ -485,7 +487,8 @@ class InfiniBox(APITarget):
         updated_data = {}
         if nfsv4_support is not OMIT:
             updated_data["nfsv4_support"] = nfsv4_support
-
+        if nfs_showmount_response is not OMIT:
+            updated_data["nfs_showmount_response"] = nfs_showmount_response
         if updated_data:
             self.api.put("nfs/server_capabilities", data=updated_data)
 

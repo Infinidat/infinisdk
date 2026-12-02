@@ -23,6 +23,36 @@ def test_data_none(infinibox):
     resp = infinibox.api.post('/api/infinisim/echo', data=None)
     assert resp.get_result() is None
 
+def test_content_type_defaults_to_json(infinibox):
+    resp = infinibox.api.post('/api/infinisim/echo', data={'a': 'b'})
+    assert resp.response.request.headers['Content-type'] == 'application/json'
+
+
+def test_content_type_defaults_to_json_with_raw_data(infinibox):
+    resp = infinibox.api.post('/api/infinisim/echo',
+                              data='some data',
+                              raw_data=True,
+                              assert_success=False)
+    assert resp.response.request.headers['Content-type'] == 'application/json'
+
+
+@pytest.mark.parametrize('header_name', ['Content-type', 'Content-Type', 'content-type'])
+def test_content_type_header_is_not_overridden_with_raw_data(infinibox, header_name):
+    resp = infinibox.api.post('/api/infinisim/echo',
+                              data='some data',
+                              headers={header_name: 'text/plain'},
+                              raw_data=True,
+                              assert_success=False)
+    assert resp.response.request.headers[header_name] == 'text/plain'
+
+
+@pytest.mark.parametrize('header_name', ['Content-type', 'Content-Type', 'content-type'])
+def test_content_type_header_is_overridden_without_raw_data(infinibox, header_name):
+    resp = infinibox.api.post('/api/infinisim/echo',
+                              data={'a': 'b'},
+                              headers={header_name: 'text/plain'})
+    assert resp.response.request.headers[header_name] == 'application/json'
+
 @pytest.fixture
 def capture(request):
     handler = logbook.TestHandler(level=logbook.TRACE)

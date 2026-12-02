@@ -78,3 +78,17 @@ def test_pagination_for_assigned_entities(infinibox, pool):
     for i in range(1, 6):
         unique_volumes_ids.add(policy1.get_assigned_entities(page_size=1, page=i)[0].assigned_entity_id)
     assert len(unique_volumes_ids) == 5
+
+def test_get_assigned_entities_objects(infinibox, filesystem, volume1, cg):
+    policy = infinibox.snapshot_policies.create()
+
+    policy.assign_entity(entity=filesystem)
+    assert policy.get_assigned_entities(objects=True) == [filesystem]
+    policy.unassign_entity(filesystem)
+
+    policy.assign_entity(entity=cg)
+    assert policy.get_assigned_entities(objects=True) == [cg]
+    policy.unassign_entity(cg)
+
+    policy.assign_entity(entity=volume1)
+    assert policy.get_assigned_entities(objects=True) == [volume1]

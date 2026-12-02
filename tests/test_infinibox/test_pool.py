@@ -1,5 +1,6 @@
 import pytest
 from infinisdk.core import CapacityType
+from infinisdk.infinibox.pool import Pool
 from capacity import TB, GB, KiB, Capacity, TiB
 from ..conftest import create_volume, create_pool, create_filesystem, relevant_from_version
 
@@ -153,6 +154,22 @@ def test_capacity_for_creation(infinibox):
     pool = infinibox.pools.create(capacity=capacity)
     assert pool.get_virtual_capacity() == capacity
     assert pool.get_physical_capacity() == capacity
+
+
+def test_pool_type_is_unconditionally_supported(mocked_infinibox_api, mocked_infinibox):  # pylint: disable=unused-argument
+    # PYSDK-236: Pool.type is a fundamental pool attribute (every pool reports a
+    # type, e.g. "STANDARD"/"S3"). It used to be gated on the vvol feature, which
+    # was removed in 8.8.0 and wrongly made the field unsupported. It must stay
+    # supported regardless of feature flags or system version.
+    compat = mocked_infinibox.compat
+    compat.initialize()
+    mocked_infinibox.get_version()
+    compat._features.pop("vvol", None)  # pylint: disable=protected-access
+    compat._features.pop("native_s3", None)  # pylint: disable=protected-access
+    compat._system_version = compat.normalize_version_string("7.0.0")  # pylint: disable=protected-access
+
+    type_field = next(field for field in Pool.FIELDS if field.name == "type")
+    assert mocked_infinibox.is_field_supported(type_field)
 
 
 def test_internal_entities_count_field(infinibox, pool):

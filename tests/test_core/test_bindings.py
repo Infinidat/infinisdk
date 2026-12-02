@@ -1,13 +1,24 @@
 import pytest
 import re
 from infinisdk.core.api.special_values import OMIT, RawValue
+from infinisdk.core.bindings import InfiniSDKBinding, ReplicaEntityBinding, ListOfRelatedObjectIDsBinding
 from infinisdk.core.bindings import RelatedObjectBinding, PassthroughBinding, ListToDictBinding, RelatedSubObjectBinding
 from infinisdk.core.exceptions import InfiniSDKRuntimeException
 from infinisdk.core.utils.resolvers import schedules_resolver
 
 
+SPECIAL_VALUE_BINDINGS = [
+    InfiniSDKBinding(),
+    RelatedObjectBinding(),
+    ReplicaEntityBinding(),
+    ListOfRelatedObjectIDsBinding(),
+    PassthroughBinding(),
+    ListToDictBinding('key'),
+]
+
+
 @pytest.mark.parametrize("special_value", [OMIT, RawValue('some_string')])
-@pytest.mark.parametrize("binding", [RelatedObjectBinding(), PassthroughBinding(), ListToDictBinding('key')])
+@pytest.mark.parametrize("binding", SPECIAL_VALUE_BINDINGS)
 def test_omit(binding, special_value):
     #infinibox.volumes.create(pool=OMIT)
     api_value = binding.get_api_value_from_value(system=None, objtype=None, obj=None, value=special_value)
@@ -17,11 +28,13 @@ def test_omit(binding, special_value):
         assert api_value is special_value
 
 
-@pytest.mark.parametrize("special_value", [1, "1"])
-@pytest.mark.parametrize("binding", [RelatedObjectBinding(), PassthroughBinding(), ListToDictBinding('key')])
-def test_raw_value(binding, special_value):
-    api_value = binding.get_api_value_from_value(system=None, objtype=None, obj=None, value=RawValue(special_value))
+@pytest.mark.parametrize("raw_value", [1, "1", 0, False])
+@pytest.mark.parametrize("binding", SPECIAL_VALUE_BINDINGS)
+def test_raw_value(binding, raw_value):
+    api_value = binding.get_api_value_from_value(system=None, objtype=None, obj=None, value=RawValue(raw_value))
     assert not isinstance(api_value, RawValue)
+    assert api_value == raw_value
+    assert type(api_value) is type(raw_value)
 
 
 def test_related_subobject_binding_wrong_specification():

@@ -107,3 +107,28 @@ class User(SystemObject):
 
     def is_builtin(self):
         return self.get_id() < 0
+
+    def change_password(self, current_password: str, new_password: str):
+        """
+        Changes the current user's password by providing the current password and new password.
+
+        This method allows users to change their own password through self-service.
+        The backend API ensures users can only change their own password.
+
+        :param current_password: The current password for the user
+        :param new_password: The new password to set for the user
+        :returns: API response result from the change_password endpoint
+        :raises: NotImplementedError if the system version is earlier than 8.6
+        """
+        if self.system.get_version() < "8.6":
+            raise NotImplementedError(
+                "This feature is not supported in versions earlier than 8.6"
+            )
+
+        url = self.get_this_url_path().add_path("change_password")
+        res = self.system.api.put(
+            url,
+            data={"current_password": current_password, "new_password": new_password},
+        ).get_result()
+
+        return res

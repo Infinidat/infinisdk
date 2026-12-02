@@ -2,7 +2,7 @@ import logbook
 from munch import munchify
 from storage_interfaces.scsi.abstracts import ScsiVolume
 
-from ..core import Field
+from ..core import Field, StrictIntType
 from ..core.api.special_values import OMIT, Autogenerate
 from ..core.bindings import RelatedObjectBinding
 from ..core.exceptions import InfiniSDKException
@@ -137,11 +137,12 @@ class Volume(Dataset):
         ),
         Field(
             "snapshot_retention",
-            type=int,
+            type=StrictIntType,
             creation_parameter=True,
             optional=True,
             is_filterable=True,
             is_sortable=True,
+            mutable=True,
             feature_name="replicate_snapshots",
         ),
         Field(

@@ -245,3 +245,35 @@ def test_replica_get_remote_entity(replica):
 def test_get_remote_entity_no_replica(data_entity):
     assert data_entity.get_remote_entity() is None
     assert data_entity.get_remote_entities() == []
+
+
+def test_replica_including_snapshots(replica):
+    assert replica.is_including_snapshots()
+
+
+def test_replica_snapshots_retention(replica):
+    assert replica.get_snapshots_retention() == 55
+
+
+def test_replica_update_snapshots_retention(replica):
+    replica.update_snapshots_retention(100)
+    assert replica.get_snapshots_retention() == 100
+
+
+def test_replica_lock_remote_snapshot_retention(replica):
+    assert replica.get_lock_remote_snapshot_retention() == 50
+
+
+def test_replica_remote_snapshot_suffix(infinibox, secondary_infinibox, link, volume):
+    remote_pool = secondary_infinibox.pools.create()
+    kwargs = {'remote_pool': remote_pool, 'including_snapshots': True, 'snapshots_retention': 10,
+              'remote_snapshot_suffix': '.suffix'}
+    if not infinibox.compat.has_sync_replication():
+        kwargs['sync_interval'] = timedelta(4000)
+    replica = infinibox.replicas.replicate_volume(volume, link=link, **kwargs)
+    assert replica.get_remote_snapshot_suffix() == '.suffix'
+
+
+def test_expose_last_consistent_snapshot_returns_snapshot(synced_replica):
+    snapshot = synced_replica.expose_last_consistent_snapshot()
+    assert snapshot is not None
