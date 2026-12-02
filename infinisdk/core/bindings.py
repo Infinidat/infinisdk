@@ -12,11 +12,18 @@ from .translators_and_types import address_type_factory, host_port_from_api
 
 
 class InfiniSDKBinding(ObjectAPIBinding):
-    def get_api_value_from_value(self, system, objtype, obj, value):
+    @staticmethod
+    def _get_api_value_from_special_value(value):
         if isinstance(value, SpecialValue):
             if isinstance(value, RawValue):
-                return value.generate()
-            return value
+                return True, value.generate()
+            return True, value
+        return False, None
+
+    def get_api_value_from_value(self, system, objtype, obj, value):
+        is_special_value, api_value = self._get_api_value_from_special_value(value)
+        if is_special_value:
+            return api_value
         return super(InfiniSDKBinding, self).get_api_value_from_value(
             system, objtype, obj, value
         )
@@ -58,10 +65,9 @@ class ReplicaEntityBinding(InfiniSDKBinding):
     def get_api_value_from_value(self, system, objtype, obj, value):
         if value is None:
             return self._value_for_none
-        if isinstance(value, SpecialValue):
-            if isinstance(value, RawValue):
-                return value.generate()
-            return value
+        is_special_value, api_value = self._get_api_value_from_special_value(value)
+        if is_special_value:
+            return api_value
         return value.id
 
     def get_value_from_api_value(self, system, objtype, obj, api_value):
@@ -84,10 +90,9 @@ class RelatedObjectBinding(InfiniSDKBinding):
     def get_api_value_from_value(self, system, objtype, obj, value):
         if value is None:
             return self._value_for_none
-        if isinstance(value, SpecialValue):
-            if isinstance(value, RawValue):
-                return value.generate()
-            return value
+        is_special_value, api_value = self._get_api_value_from_special_value(value)
+        if is_special_value:
+            return api_value
         return value.id
 
     def get_api_value_from_object(self, system, objtype, obj):
@@ -119,10 +124,9 @@ class ListOfRelatedObjectIDsBinding(RelatedObjectBinding):
     """
 
     def get_api_value_from_value(self, system, objtype, obj, value):
-        if isinstance(value, SpecialValue):
-            if isinstance(value, RawValue):
-                return value.generate()
-            return value
+        is_special_value, api_value = self._get_api_value_from_special_value(value)
+        if is_special_value:
+            return api_value
         return [single_value.id for single_value in value]
 
     def get_value_from_api_value(self, system, objtype, obj, api_value):
@@ -214,8 +218,9 @@ class ListOfRelatedComponentBinding(ListOfRelatedObjectBinding):
 
 class PassthroughBinding(InfiniSDKBinding):
     def get_api_value_from_value(self, system, objtype, obj, value):
-        if isinstance(value, RawValue):
-            return value.generate()
+        is_special_value, api_value = self._get_api_value_from_special_value(value)
+        if is_special_value:
+            return api_value
         return value
 
     def get_value_from_api_value(self, system, objtype, obj, api_value):
@@ -238,10 +243,9 @@ class ListToDictBinding(InfiniSDKBinding):
         return [d[self.key] for d in api_value]
 
     def get_api_value_from_value(self, system, objtype, obj, value):
-        if isinstance(value, SpecialValue):
-            if isinstance(value, RawValue):
-                return value.generate()
-            return value
+        is_special_value, api_value = self._get_api_value_from_special_value(value)
+        if is_special_value:
+            return api_value
         return [{self.key: val} for val in value]
 
 

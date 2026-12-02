@@ -24,6 +24,10 @@ class LDAPConfigBinder(TypeBinder):
         """Reorders LDAP configurations' priorities"""
         self.system.api.post("config/ldap/set_order", data=[cfg.id for cfg in configs])
 
+    def get_all_groups(self):
+        """Returns all LDAP groups (as User objects) mapped to roles, across all LDAP configurations"""
+        return [user for user in self.system.users if user.get_type() == "Ldap"]
+
     def reload(self):
         self.system.api.post("config/ldap/reload")
 

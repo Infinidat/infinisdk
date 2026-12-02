@@ -168,7 +168,6 @@ class Pool(InfiniBoxObject):
             optional=True,
             is_filterable=True,
             is_sortable=True,
-            feature_name="vvol",
         ),
         Field("standard_volumes_count", type=int, feature_name="standard_counts"),
         Field("standard_entities_count", type=int, feature_name="standard_counts"),

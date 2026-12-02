@@ -50,6 +50,16 @@ You can modify users configured on the system using any of the :class:`.User` cl
        >>> user.update_password('12345678')
        >>> user.update_name('testuser2')
 
+.. note::
+
+       Starting from version 8.6, the method ``update_password`` is deprecated.  
+       
+       Instead, use:
+
+       .. code-block:: python
+
+              >>> user.change_password("current_password", "new_password") # doctest: +SKIP
+              
 
 Setting User Roles
 ~~~~~~~~~~~~~~~~~~
@@ -101,6 +111,13 @@ Once the LDAP directory is defined, we need to map the LDAP group to a local rol
        >>> group = ldap_config.create_group(name='group01', dn='group01', role='PoolAdmin')
        >>> print(group.get_role())
        POOL_ADMIN
+
+To get all LDAP groups:
+
+.. code-block:: python
+
+       >>> for group in system.ldap_configs.get_all_groups():  # doctest: +SKIP
+       ...     print(group.get_name(), group.get_role(), group.get_field('dn'))
 
 
 Updating LDAP Configuration
@@ -159,3 +176,24 @@ Deleting LDAP Configurations
 
        >>> ldap_config.delete()
 
+
+Changing the User Password
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Changes the password of the currently logged-in user. Requires the current password and the new password.
+
+.. code-block:: python
+
+		>>> user.change_password("current_password", "new_password")  # doctest: +SKIP
+
+.. note::
+
+		This feature is only supported in system versions **8.6 or later**. 
+
+		If called on an earlier version, a ``NotImplementedError`` will be raised.
+		
+		If you're using an older version, you can use:
+
+		.. code-block:: python
+
+    			>>> user.update_password("new_password")  # doctest: +SKIP

@@ -88,10 +88,10 @@ class SnapshotPolicy(SystemObject):
         data = {"assigned_entity_id": entity.id}
         self.system.api.post(url, data=data)
 
-    def get_assigned_entities(self, page_size=None, page=None):
+    def get_assigned_entities(self, page_size=None, page=None, objects=False):
         """
-        Returns all assigned entities for the
-        current policy
+        Returns all assigned entities for the current policy.
+        When ``objects=True``, resolves each entry to its SDK object instead of a Munch.
         """
         url = self.get_this_url_path().add_path("assigned_entities")
         if page_size is not None:
@@ -100,4 +100,14 @@ class SnapshotPolicy(SystemObject):
         if page is not None:
             assert page > 0, "Page must be a positive integer value"
             url = url.add_query_param("page", page)
-        return munchify(self.system.api.get(url).get_result())
+        result = munchify(self.system.api.get(url).get_result())
+        if not objects:
+            return result
+        return [
+            self.system.objects.get_binder_by_type_name(
+                "cons_group"
+                if item.assigned_entity_type == "CG"
+                else item.assigned_entity_type.lower()
+            ).get_by_id_lazy(item.assigned_entity_id)
+            for item in result
+        ]

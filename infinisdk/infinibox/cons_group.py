@@ -3,7 +3,7 @@ from collections import namedtuple
 
 import gossip
 
-from ..core import Field, MillisecondsDatetimeType
+from ..core import Field, MillisecondsDatetimeType, StrictIntType
 from ..core.api.special_values import OMIT, Autogenerate
 from ..core.bindings import RelatedObjectBinding, RelatedSubObjectBinding
 from ..core.exceptions import InvalidUsageException
@@ -91,11 +91,12 @@ class ConsGroup(InfiniBoxObject):
         Field("replication_types", type=list, new_to="5.5.0", is_filterable=True),
         Field(
             "snapshot_retention",
-            type=int,
+            type=StrictIntType,
             optional=True,
             creation_parameter=True,
             is_filterable=True,
             is_sortable=True,
+            mutable=True,
             feature_name="sg_replicate_snapshots",
         ),
         Field(
@@ -155,14 +156,14 @@ class ConsGroup(InfiniBoxObject):
         ),
         Field(
             "remote_snapshot_retention",
-            type=int,
+            type=StrictIntType,
             is_filterable=True,
             is_sortable=True,
             feature_name="snap_level_retention",
         ),
         Field(
             "remote_snapshot_retention_lock",
-            type=int,
+            type=StrictIntType,
             is_filterable=True,
             is_sortable=True,
             feature_name="snap_level_retention",
@@ -203,6 +204,7 @@ class ConsGroup(InfiniBoxObject):
         suffix=None,
         lock_expires_at=None,
         replicate_to_async_target=OMIT,
+        snapshot_retention=OMIT,
         remote_snapshot_retention=OMIT,
         remote_snapshot_retention_lock=OMIT,
     ):
@@ -224,14 +226,20 @@ class ConsGroup(InfiniBoxObject):
             "parent_id": self.get_id(),
             "snap_suffix": suffix,
             "name": name,
-            "remote_snapshot_retention": remote_snapshot_retention,
-            "remote_snapshot_retention_lock": remote_snapshot_retention_lock,
         }
-        if self.system.compat.has_snapshot_lock():
-            for key, val in [("lock_expires_at", lock_expires_at)]:
-                data[key] = self.fields.get(key).binding.get_api_value_from_value(
-                    self.system, type(self), None, val
-                )
+        for key, val in [
+            ("lock_expires_at", lock_expires_at),
+            ("snapshot_retention", snapshot_retention),
+            ("remote_snapshot_retention", remote_snapshot_retention),
+            ("remote_snapshot_retention_lock", remote_snapshot_retention_lock),
+        ]:
+            if val is OMIT:
+                continue
+            if key == "lock_expires_at" and not self.system.compat.has_snapshot_lock():
+                continue
+            data[key] = self.fields.get(key).binding.get_api_value_from_value(
+                self.system, type(self), None, val
+            )
         members = self.get_members()
         for member in members:
             member.trigger_begin_fork()

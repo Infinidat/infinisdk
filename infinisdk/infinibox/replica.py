@@ -13,7 +13,11 @@ from ..core.exceptions import (
     TooManyObjectsFound,
 )
 from ..core.system_object import SystemObject
-from ..core.translators_and_types import CapacityType, MillisecondsDeltaType
+from ..core.translators_and_types import (
+    CapacityType,
+    MillisecondsDeltaType,
+    StrictIntType,
+)
 from ..core.type_binder import TypeBinder
 from ..core.utils import end_reraise_context
 
@@ -509,7 +513,7 @@ class Replica(SystemObject):
         ),
         Field(
             "snapshots_retention",
-            type=int,
+            type=StrictIntType,
             creation_parameter=True,
             is_filterable=True,
             is_sortable=True,
@@ -532,7 +536,7 @@ class Replica(SystemObject):
             optional=True,
             creation_parameter=True,
             mutable=True,
-            type=int,
+            type=StrictIntType,
             is_filterable=True,
             is_sortable=True,
             feature_name="replicate_snapshots_suffix_lock",

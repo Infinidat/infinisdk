@@ -389,6 +389,12 @@ class Compatibility:
             return feature_version >= 0
         return self.get_parsed_system_version() >= "8.5"
 
+    def has_native_s3_versioning(self):
+        feature_version = self._get_feature_version("native_s3")
+        if feature_version is not NOTHING:
+            return feature_version >= 1
+        return self.get_parsed_system_version() >= "8.8"
+
     def has_smb_home_shares(self):
         feature_version = self._get_feature_version("smb_home_shares")
         if feature_version is not NOTHING:
@@ -406,6 +412,12 @@ class Compatibility:
         if feature_version is not NOTHING:
             return feature_version >= 0
         return self.get_parsed_system_version() >= "8.4"
+
+    def has_native_s3_reducible_capacity(self):
+        feature_version = self._get_feature_version("native_s3")
+        if feature_version is not NOTHING:
+            return feature_version >= 0
+        return self.get_parsed_system_version() >= "8.6"
 
 
 _VERSION_TUPLE_LEN = 5

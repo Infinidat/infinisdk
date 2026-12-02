@@ -35,9 +35,18 @@ def cli(verbose, quiet, log_file):
         file_handler.push_application()
 
 
-def _get_system_object(system_name, port=None, should_login=False):
+def _get_system_object(
+    system_name, port=None, should_login=False, username=None, password=None
+):
     address = system_name if port is None else (system_name, port)
     system = InfiniBox(address)
+    if username is not None or password is not None:
+        existing_username, existing_password = system.api.get_auth() or (None, None)
+        system.api.set_auth(
+            username if username is not None else existing_username,
+            password if password is not None else existing_password,
+            login=False,
+        )
     has_auth = bool(system.api.get_auth())
     if not has_auth:
         msg = "Auth (username & password) wasn't set at {!r} file".format(
@@ -75,8 +84,20 @@ def _interact(**local_vars):
 @click.option("-s", "--system-name", required=True)
 @click.option("-p", "--port", type=int)
 @click.option("--login", "should_login", is_flag=True, default=False)
-def interact(system_name, port, should_login):
-    system = _get_system_object(system_name, port=port, should_login=should_login)
+@click.option(
+    "--username", default=None, help="Override the username from the ini file"
+)
+@click.option(
+    "--password", default=None, help="Override the password from the ini file"
+)
+def interact(system_name, port, should_login, username, password):
+    system = _get_system_object(
+        system_name,
+        port=port,
+        should_login=should_login,
+        username=username,
+        password=password,
+    )
     _interact(system=system)
 
 

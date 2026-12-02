@@ -1,32 +1,13 @@
-Version 289.1.4 (Released 2026-06-16)
+Version 304.1.0 (Released 2026-11-25)
 -------------------------------------
 
-* PYSDK-219: pkg_resources is now removed from setuptools
-* PYSDK-234: Revert force-flag injection from Replica.delete()
-* PYSDK-232: Replica.delete() silently aborts when link_id is null/0 - get_remote_system lacks None-check on get_link()
-
-Version 289.1.2 (Released 2026-05-11)
--------------------------------------
-
-* PYSDK-230: Fix credentials selection and gate multi-ibox X-Remote-Authentication header use on feature flag
-* PYSDK-220: Field "snapshot_policy_name" should not be mutable
-* PYSDK-214: Field "snapshot_policy_id" should not be mutable
-* PYSDK-207: Fix incorrect field in capacities related to promote snapshot feature
-* PYSDK-203: Missing pool fields of s3
-* PYSDK-192: New Filesystem capacity thresholds fields are missing
-* PYSDK-188: Fixed has_nfsv4 compatibility check returning wrong values
-
-Version 289.1.0 (Released 2026-01-28)
--------------------------------------
-
-* PYSDK-186: Add documentation about notification_rule
-* PYSDK-148: Add Multi Target Replicas Feature
-* PYSDK-129: Add Host Resiliency Improvements
-* PYSDK-125: Add S3 Feature
-* PYSDK-122: Add Effective Capacity Feature
-* PYSDK-121: Add Home Shares feature
-* PYSDK-118: Add Replicate Snapshot - Snap Level Retention
-* PYSDK-102: Updated documentation on how to add IPs to Network Space
-* PYSDK-101: Updated active directory documentation regarding preferred_ips
-* PYSDK-93: Fixed InfiniBox.initiators.get* methods
-* PYSDK-89: Filesystem Capacity Thresholds and Alerts
+* PYSDK-223: Add "reducible_data_percents" field to s3_buckets
+* PYSDK-222: Add Snap level retention feature
+* PYSDK-221: Add S3 Locking feature
+* PYSDK-210: Update NFS Server Capabilities for Showmount (ALL/NONE/ACCESS)
+* PYSDK-199: Add S3 Object Versioning feature
+* PYSDK-185: Add InfiniBox local users change password feature
+* PYSDK-110: Fixed get/set flows to be more consistent
+* PYSDK-106: Refactor get_api_value_from_value
+* PYSDK-95: Add documentation for replicate snapshots feature
+* PYSDK-92: Add Policy.get_assigned_entities() to return list of objects

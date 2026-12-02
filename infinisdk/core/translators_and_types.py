@@ -31,6 +31,23 @@ class CapacityTranslator(ValueTranslator):
 CapacityType = TypeInfo(type=Capacity, api_type=int, translator=CapacityTranslator())
 
 
+class StrictIntTranslator(ValueTranslator):
+    def _to_api(self, value):
+        if value is None:
+            return value
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise TypeError(f"Expected an integer value, got {type(value).__name__}")
+        return value
+
+    def _from_api(self, value):
+        if value is None:
+            return value
+        return int(value)
+
+
+StrictIntType = TypeInfo(type=int, api_type=int, translator=StrictIntTranslator())
+
+
 class MunchTranslator(ValueTranslator):
     def _to_api(self, value):
         if isinstance(value, munch.Munch):

@@ -73,6 +73,22 @@ def _approval_preprocessor(approve, request):
         request.url = request.url.set_query_param("approved", str(approve).lower())
 
 
+def _has_header(headers, header_name):
+    return any(key.lower() == header_name.lower() for key in headers)
+
+
+def _set_header(headers, header_name, value):
+    for key in list(headers):
+        if key.lower() == header_name.lower():
+            del headers[key]
+    headers[header_name] = value
+
+
+def _setdefault_header(headers, header_name, value):
+    if not _has_header(headers, header_name):
+        headers[header_name] = value
+
+
 class API:
     def __init__(self, target, auth, use_ssl, ssl_cert):
         super(API, self).__init__()
@@ -392,10 +408,11 @@ class API:
             headers = headers.copy()
 
         if data is not NOTHING:
-            headers["Content-type"] = "application/json"
             if raw_data:
+                _setdefault_header(headers, "Content-type", "application/json")
                 sent_json_object = data
             else:
+                _set_header(headers, "Content-type", "application/json")
                 data = translate_special_values(data)
                 sent_json_object = data
                 data = json.dumps(data)

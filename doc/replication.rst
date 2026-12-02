@@ -37,19 +37,40 @@ As for the remote entity, it depends on the scenario being used to create the re
 * Creating a new entity on the remote side (`_create_target` or default) requires the remote pool to be provided
 * Creating over an existing, formatted target (`_existing_target`) requires the remote target to be provided via ``remote_entity`` parameter
 
-To allow for snapshot replication you would use something like the following:
+Replicating Snapshots
+---------------------
+
+To enable snapshot replication alongside the base data, pass ``including_snapshots=True`` and
+``snapshots_retention`` (number of seconds to retain snapshots on the remote side) when creating a replica:
 
 .. code-block:: python
 
-   from datetime import timedelta
+       >>> replica = primary_system.replicas.replicate_entity(vol, link=link, remote_pool=remote_pool,  # doctest: +SKIP
+       ...     including_snapshots=True, snapshots_retention=3600,
+       ...     rpo=timedelta(seconds=4), sync_interval=timedelta(seconds=4))
 
-   replica = primary_system.replicas.replicate_entity(vol, link=link, remote_pool=remote_pool,
-       including_snapshots=True, snapshots_retention=3600,
-       lock_remote_snapshot_retention=timedelta(seconds=3600),
-       rpo=timedelta(seconds=4), sync_interval=timedelta(seconds=4))
+``snapshots_retention`` is mutable after creation via ``update_snapshots_retention()``.
 
-`lock_remote_snapshot_retention` is an optional parameter. It places a lock on the exposed snapshot
-for a duration defined by the parameter's value (number of seconds since the original snapshot was created).
+From InfiniBox release 7.2 and above, two additional optional parameters are available.
+``lock_remote_snapshot_retention`` places a retention lock on each exposed snapshot for a duration
+defined by the parameter's value (number of seconds since the original snapshot was created).
+``remote_snapshot_suffix`` appends a custom suffix to the name of each remote snapshot:
+
+.. code-block:: python
+
+       >>> replica = primary_system.replicas.replicate_entity(vol, link=link, remote_pool=remote_pool,  # doctest: +SKIP
+       ...     including_snapshots=True, snapshots_retention=3600,
+       ...     lock_remote_snapshot_retention=3600, remote_snapshot_suffix='.dr')
+
+Consistency groups and filesystems also support snapshot replication from InfiniBox release 7.3.10 and above.
+
+On the target side, call ``expose_last_consistent_snapshot()`` to make the latest replicated snapshot
+available for reading. The method returns the snapshot object, or ``None`` if no snapshot is available yet:
+
+.. code-block:: python
+
+       >>> snapshot = async_replica.expose_last_consistent_snapshot()
+
 For an explanation about `rpo` and `sync_interval` parameters please see section below on RgReplica.
 
 .. seealso:: :class:`infinisdk.infinibox.replica.Replica`
